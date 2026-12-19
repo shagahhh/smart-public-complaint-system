@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Administrator sign in{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="container"><div class="auth-card">
+  <div class="auth-icon"><i class="fa-solid fa-user-shield"></i></div>
+  <span class="eyebrow eyebrow-blue">AUTHORIZED PERSONNEL</span><h1>Administrator sign in</h1><p class="muted">Access is limited to authorized administrators.</p>
+  <form method="post" class="mt-4"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3"><label class="form-label" for="email">Administrator email</label><input class="form-control" id="email" name="email" type="email" autocomplete="username" required></div>
+    <div class="mb-4"><label class="form-label" for="password">Password</label><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary w-100" type="submit">Secure sign in <i class="fa-solid fa-lock ms-2"></i></button>
+  </form>
+</div></div></section>
+{% endblock %}

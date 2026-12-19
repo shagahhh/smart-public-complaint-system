@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="eyebrow"><i class="fa-solid fa-circle-check me-2"></i>ONE PORTAL. BETTER COMMUNITIES.</span>
+        <h1 class="hero-title">Your voice can<br><span>improve your community.</span></h1>
+        <p class="hero-copy">Report public service issues, follow every update, and help local teams deliver the change your neighbourhood needs.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}"><i class="fa-solid fa-plus me-2"></i>Submit a complaint</a>
+          <a class="btn btn-outline-light btn-lg" href="{{ url_for('citizen.track') }}"><i class="fa-solid fa-magnifying-glass me-2"></i>Track a complaint</a>
+        </div>
+        <div class="hero-note mt-4"><i class="fa-solid fa-shield-halved me-2"></i>Your reports are securely connected to your account.</div>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-card">
+          <div class="hero-card-icon"><i class="fa-solid fa-city"></i></div>
+          <h2>Small actions.<br>Stronger communities.</h2>
+          <p>From roads and water supply to public safety, bring local concerns to the right team.</p>
+          <a href="{{ url_for('citizen.track') }}" class="text-link">Already reported an issue? Track it <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section-pad">
+  <div class="container">
+    <div class="section-heading text-center">
+      <span class="eyebrow eyebrow-blue">HOW IT WORKS</span>
+      <h2>Clear steps. Visible progress.</h2>
+      <p>Stay informed from the moment you report an issue to its resolution.</p>
+    </div>
+    <div class="row g-4 mt-2">
+      {% for icon, title, copy in [
+        ('fa-pen-to-square','Tell us what happened','Describe the issue, choose a category and add the location.'),
+        ('fa-route','Follow your report','Use your unique tracking ID to see the latest status and updates.'),
+        ('fa-people-group','See action taken','The responsible team reviews and updates your complaint as work progresses.')
+      ] %}
+      <div class="col-md-4"><div class="feature-card"><div class="feature-icon"><i class="fa-solid {{ icon }}"></i></div><h3>{{ title }}</h3><p>{{ copy }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="stats-band">
+  <div class="container">
+    <div class="row text-center g-3">
+      <div class="col-4"><div class="public-stat"><strong>{{ stats.complaints }}</strong><span>Reports received</span></div></div>
+      <div class="col-4"><div class="public-stat"><strong>{{ stats.resolved }}</strong><span>Issues resolved</span></div></div>
+      <div class="col-4"><div class="public-stat"><strong>{{ stats.citizens }}</strong><span>Community members</span></div></div>
+    </div>
+  </div>
+</section>
+<section class="section-pad">
+  <div class="container text-center">
+    <div class="callout">
+      <div><h2>Notice a public issue?</h2><p>Share the details and help make your neighbourhood better.</p></div>
+      <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Get started <i class="fa-solid fa-arrow-right ms-2"></i></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

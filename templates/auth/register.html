@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="container"><div class="auth-card auth-card-wide">
+  <div class="auth-icon"><i class="fa-solid fa-user-plus"></i></div>
+  <span class="eyebrow eyebrow-blue">JOIN YOUR COMMUNITY</span><h1>Create an account</h1><p class="muted">Register to submit and track public service complaints.</p>
+  <form method="post" class="mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="name">Full name</label><input class="form-control" id="name" name="name" autocomplete="name" maxlength="120" required value="{{ request.form.get('name','') }}"></div>
+      <div class="col-md-6"><label class="form-label" for="email">Email address</label><input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="254" required value="{{ request.form.get('email','') }}"></div>
+      <div class="col-md-6"><label class="form-label" for="phone">Phone <span class="optional">(optional)</span></label><input class="form-control" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" value="{{ request.form.get('phone','') }}"></div>
+      <div class="col-md-6"><label class="form-label" for="district">District <span class="optional">(optional)</span></label><input class="form-control" id="district" name="district" maxlength="100" value="{{ request.form.get('district','') }}"></div>
+      <div class="col-md-6"><label class="form-label" for="password">Password</label><input class="form-control" id="password" name="password" type="password" autocomplete="new-password" minlength="10" required><div class="form-text">10+ characters, with an uppercase letter and a number.</div></div>
+      <div class="col-md-6"><label class="form-label" for="confirm_password">Confirm password</label><input class="form-control" id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="10" required></div>
+    </div>
+    <button class="btn btn-primary w-100 mt-4" type="submit">Create citizen account</button>
+  </form>
+  <p class="auth-bottom">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</div></div></section>
+{% endblock %}

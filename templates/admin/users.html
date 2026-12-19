@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Manage citizens{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow eyebrow-blue">ACCOUNT MANAGEMENT</span><h1>Citizen accounts</h1><p>Review account details and manage portal access.</p></div></section>
+<section class="section-pad section-tight"><div class="container"><div class="content-card">
+  <form method="get" class="row g-2 mb-4"><div class="col-md-9"><label class="form-label" for="q">Search citizens</label><input class="form-control" id="q" name="q" value="{{ term }}" placeholder="Name, email, or district"></div><div class="col-md-3 d-grid align-self-end"><button class="btn btn-primary" type="submit">Search</button></div></form>
+  <div class="table-responsive"><table class="table civic-table align-middle mb-0"><thead><tr><th>Citizen</th><th>Contact</th><th>District</th><th>Joined</th><th>Complaints</th><th>Account</th><th></th></tr></thead><tbody>
+  {% for user in users %}<tr><td class="fw-semibold">{{ user.name }}</td><td>{{ user.email }}<small class="d-block text-muted">{{ user.phone or '' }}</small></td><td>{{ user.district or '—' }}</td><td>{{ user.created_at.strftime('%d %b %Y') }}</td><td>{{ user.complaints|length }}</td><td>{% if user.is_active_account %}<span class="status-badge status-resolved">Active</span>{% else %}<span class="status-badge status-rejected">Disabled</span>{% endif %}</td><td><form method="post" action="{{ url_for('admin.toggle_user', user_id=user.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-table" type="submit" data-confirm="Are you sure you want to {{ 'disable' if user.is_active_account else 'enable' }} this account?">{{ 'Disable' if user.is_active_account else 'Enable' }}</button></form></td></tr>
+  {% else %}<tr><td colspan="7" class="text-center py-5">No citizens found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div></div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/app.js') }}"></script>{% endblock %}

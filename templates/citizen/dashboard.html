@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><div class="d-flex flex-wrap justify-content-between align-items-end gap-3"><div><span class="eyebrow eyebrow-blue">CITIZEN DASHBOARD</span><h1>Hello, {{ current_user.name.split(' ')[0] }}</h1><p>Here is the latest on your community reports.</p></div><a class="btn btn-primary" href="{{ url_for('citizen.new_complaint') }}"><i class="fa-solid fa-plus me-2"></i>New complaint</a></div></div></section>
+<section class="section-pad section-tight"><div class="container">
+  <div class="row g-3 mb-4">
+    {% for status, icon, color in [('Total reports','fa-layer-group','blue'),('Submitted','fa-paper-plane','sky'),('Pending','fa-hourglass-half','amber'),('In Progress','fa-person-digging','amber'),('Resolved','fa-circle-check','green')] %}
+      {% set count = complaints|length if status == 'Total reports' else stats.get(status, 0) %}
+      <div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon {{ color }}"><i class="fa-solid {{ icon }}"></i></div><div><span>{{ status }}</span><strong>{{ count }}</strong></div></div></div>
+    {% endfor %}
+  </div>
+  <div class="content-card">
+    <div class="card-heading"><div><h2>Your complaints</h2><p>View updates and follow progress.</p></div><a href="{{ url_for('citizen.track') }}" class="text-link">Track by ID <i class="fa-solid fa-arrow-right ms-1"></i></a></div>
+    {% if complaints %}
+    <div class="table-responsive"><table class="table civic-table align-middle mb-0"><thead><tr><th>Complaint</th><th>Tracking ID</th><th>Category</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>
+      {% for item in complaints %}
+      <tr><td class="fw-semibold">{{ item.title }}</td><td><code>{{ item.tracking_id }}</code></td><td>{{ item.category }}</td><td>{{ item.created_at.strftime('%d %b %Y') }}</td><td><span class="status-badge status-{{ item.status|lower|replace(' ','-') }}">{{ item.status }}</span></td><td><a class="btn btn-table" href="{{ url_for('citizen.complaint_detail', complaint_id=item.id) }}">Details <i class="fa-solid fa-chevron-right ms-1"></i></a></td></tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% else %}
+      <div class="empty-state"><div><i class="fa-regular fa-folder-open"></i></div><h3>No complaints yet</h3><p>When you report a public issue, it will appear here.</p><a class="btn btn-primary" href="{{ url_for('citizen.new_complaint') }}">Submit your first complaint</a></div>
+    {% endif %}
+  </div>
+</div></section>
+{% endblock %}

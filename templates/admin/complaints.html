@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Manage complaints{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow eyebrow-blue">CASE MANAGEMENT</span><h1>All complaints</h1><p>Search reports and filter by status or category.</p></div></section>
+<section class="section-pad section-tight"><div class="container"><div class="content-card">
+  <form method="get" class="filter-form row g-2 align-items-end mb-4">
+    <div class="col-lg-5"><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" value="{{ term }}" placeholder="Tracking ID, title, citizen, or district"></div>
+    <div class="col-sm-6 col-lg-3"><label class="form-label" for="status">Status</label><select class="form-select" id="status" name="status"><option value="">All statuses</option>{% for status in statuses %}<option value="{{ status }}" {% if selected_status==status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></div>
+    <div class="col-sm-6 col-lg-3"><label class="form-label" for="category">Category</label><select class="form-select" id="category" name="category"><option value="">All categories</option>{% for category in categories %}<option {% if selected_category==category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></div>
+    <div class="col-lg-1 d-grid"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-filter"></i><span class="d-lg-none ms-2">Filter</span></button></div>
+  </form>
+  <div class="table-responsive"><table class="table civic-table align-middle mb-0"><thead><tr><th>Tracking ID / Complaint</th><th>Citizen</th><th>Category</th><th>District</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for item in complaints %}<tr><td><code>{{ item.tracking_id }}</code><span class="d-block fw-semibold mt-1">{{ item.title }}</span></td><td>{{ item.citizen.name }}<small class="d-block text-muted">{{ item.citizen.email }}</small></td><td>{{ item.category }}</td><td>{{ item.district }}</td><td>{{ item.created_at.strftime('%d %b %Y') }}</td><td><span class="status-badge status-{{ item.status|lower|replace(' ','-') }}">{{ item.status }}</span></td><td><a class="btn btn-table" href="{{ url_for('admin.complaint_detail', complaint_id=item.id) }}">Review</a></td></tr>
+    {% else %}<tr><td colspan="7"><div class="empty-state"><h3>No matching complaints</h3><p>Try changing your search or filters.</p></div></td></tr>{% endfor %}
+  </tbody></table></div>
+</div></div></section>
+{% endblock %}
