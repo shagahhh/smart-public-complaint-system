@@ -42,6 +42,10 @@ SESSION_COOKIE_SECURE=true
 
 The application creates missing tables and seeds default departments at startup. When `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set, it creates the initial administrator if one does not already exist. The bootstrap password must be at least 12 characters and include uppercase, lowercase, and numeric characters. Administrator login is at `/admin/login`; there is no public admin registration. In production, set `SESSION_COOKIE_SECURE=true` behind HTTPS.
 
+The application is a server-rendered Flask site, not a separate frontend and REST API. `/health` returns JSON database connectivity status (`200` when available, `503` when unavailable). If database initialization or homepage statistics fail, Flask logs the error and keeps the landing page available with a service message; database-backed actions require the database to recover.
+
+Set `FLASK_SECRET_KEY` to a long random value in `.env` for deployments. If it is omitted in a local SQLite run, the application creates and reuses a restricted `.flask_secret_key` file under `instance/`; keep `instance/` private and persistent. Restarting the server then preserves login sessions.
+
 ### Quick local run without MySQL
 
 To evaluate locally without a MySQL server, set `DATABASE_URL=sqlite:///complaints.db` in `.env`, use a secret and admin credentials, and keep `SESSION_COOKIE_SECURE=false` for local HTTP.

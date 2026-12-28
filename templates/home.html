@@ -45,11 +45,15 @@
 </section>
 <section class="stats-band">
   <div class="container">
+    {% if stats %}
     <div class="row text-center g-3">
       <div class="col-4"><div class="public-stat"><strong>{{ stats.complaints }}</strong><span>Reports received</span></div></div>
       <div class="col-4"><div class="public-stat"><strong>{{ stats.resolved }}</strong><span>Issues resolved</span></div></div>
       <div class="col-4"><div class="public-stat"><strong>{{ stats.citizens }}</strong><span>Community members</span></div></div>
     </div>
+    {% else %}
+    <p class="mb-0 text-center" role="status">Some live information is temporarily unavailable. The portal will reconnect when the service is restored.</p>
+    {% endif %}
   </div>
 </section>
 <section class="section-pad">

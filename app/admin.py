@@ -4,12 +4,19 @@ import io
 from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 from sqlalchemy import func, or_
+from sqlalchemy.exc import SQLAlchemyError
 
 from app import STATUSES, db
 from app.models import Complaint, ComplaintUpdate, Department, User
 from app.security import admin_required
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+
+def _spreadsheet_safe(value):
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
 
 
 @bp.get("/")
@@ -54,10 +61,21 @@ def complaint_detail(complaint_id):
         status = request.form.get("status", "")
         department_id = request.form.get("department_id", "").strip()
         remarks = request.form.get("remarks", "").strip()
-        department = db.session.get(Department, int(department_id)) if department_id.isdigit() else None
+        department = None
+        department_id_valid = True
+        if department_id:
+            try:
+                department_numeric_id = int(department_id)
+                if department_numeric_id < 1:
+                    department_id_valid = False
+                else:
+                    department = db.session.get(Department, department_numeric_id)
+                    department_id_valid = department is not None
+            except (TypeError, ValueError, OverflowError):
+                department_id_valid = False
         if status not in STATUSES:
             flash("Choose a valid complaint status.", "danger")
-        elif department_id and not department:
+        elif department_id and not department_id_valid:
             flash("Choose a valid department.", "danger")
         elif len(remarks) > 3000:
             flash("Remarks must be 3,000 characters or fewer.", "danger")
@@ -74,9 +92,13 @@ def complaint_detail(complaint_id):
                     remarks = "Status updated to " + status + "."
                 db.session.add(ComplaintUpdate(complaint_id=complaint.id, admin_id=current_user.id,
                                                status=status, remarks=remarks))
-            db.session.commit()
-            flash("Complaint update saved.", "success")
-            return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+            try:
+                db.session.commit()
+                flash("Complaint update saved.", "success")
+                return redirect(url_for("admin.complaint_detail", complaint_id=complaint.id))
+            except SQLAlchemyError:
+                db.session.rollback()
+                flash("The complaint update could not be saved because the database is temporarily unavailable.", "danger")
     return render_template("admin/detail.html", complaint=complaint, departments=departments)
 
 
@@ -98,9 +120,14 @@ def toggle_user(user_id):
     if not user:
         abort(404)
     user.is_active_account = not user.is_active_account
-    db.session.commit()
-    flash(("Account enabled." if user.is_active_account else "Account disabled."), "success")
-    return redirect(url_for("admin.users"))
+    try:
+        db.session.commit()
+        flash(("Account enabled." if user.is_active_account else "Account disabled."), "success")
+        return redirect(url_for("admin.users"))
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("The account status could not be changed because the database is temporarily unavailable.", "danger")
+        return redirect(url_for("admin.users"))
 
 
 @bp.get("/report.csv")
@@ -110,9 +137,11 @@ def report():
     writer = csv.writer(output)
     writer.writerow(["Tracking ID", "Title", "Category", "Status", "District", "Citizen", "Department", "Created"])
     for complaint in Complaint.query.order_by(Complaint.created_at.desc()).all():
-        writer.writerow([complaint.tracking_id, complaint.title, complaint.category, complaint.status,
-                         complaint.district, complaint.citizen.name,
-                         complaint.department.name if complaint.department else "",
-                         complaint.created_at.isoformat()])
+        writer.writerow([_spreadsheet_safe(value) for value in [
+            complaint.tracking_id, complaint.title, complaint.category, complaint.status,
+            complaint.district, complaint.citizen.name,
+            complaint.department.name if complaint.department else "",
+            complaint.created_at.isoformat(),
+        ]])
     return Response("\ufeff" + output.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": "attachment; filename=complaint-report.csv"})

@@ -5,7 +5,7 @@
 <section class="section-pad section-tight"><div class="container narrow-container"><form method="post" class="content-card form-card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="mb-3"><label class="form-label" for="name">Full name</label><input class="form-control" id="name" name="name" maxlength="120" required value="{{ current_user.name }}"></div>
   <div class="mb-3"><label class="form-label" for="email">Email address</label><input class="form-control" id="email" value="{{ current_user.email }}" disabled><div class="form-text">Email address cannot be changed here.</div></div>
-  <div class="mb-3"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" name="phone" type="tel" maxlength="30" value="{{ current_user.phone or '' }}"></div>
+  <div class="mb-3"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" name="phone" type="tel" maxlength="30" value="{{ current_user.phone or '' }}"><div class="form-text">Use 7–15 digits; spaces, +, parentheses, periods, and hyphens are allowed.</div></div>
   <div class="mb-4"><label class="form-label" for="district">District</label><input class="form-control" id="district" name="district" maxlength="100" value="{{ current_user.district or '' }}"></div>
   <button class="btn btn-primary" type="submit">Save profile changes</button>
 </form></div></section>

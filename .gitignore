@@ -5,3 +5,7 @@ __pycache__/
 instance/
 uploads/
 .pytest_cache/
+.env
+.env.*
+!.env.example
+Desktop - Shortcut.lnk

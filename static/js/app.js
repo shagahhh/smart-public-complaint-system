@@ -1,4 +1,21 @@
 document.addEventListener('DOMContentLoaded', function () {
+  const navbarToggler = document.querySelector('.navbar-toggler');
+  const navbarMenu = document.getElementById('mainNav');
+  if (navbarToggler && navbarMenu) {
+    navbarToggler.addEventListener('click', function () {
+      if (window.bootstrap) return;
+      const isOpen = navbarMenu.classList.toggle('show');
+      navbarToggler.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('[data-bs-dismiss="alert"]').forEach(button => {
+    if (window.bootstrap) return;
+    button.addEventListener('click', function () {
+      const alert = button.closest('.alert');
+      if (alert) alert.remove();
+    });
+  });
+
   const mapElement = document.getElementById('complaint-map');
   if (mapElement && !window.L) {
     mapElement.textContent = 'The map library could not be loaded. Enter the location details above; map coordinates are optional.';
@@ -69,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
         this.value = '';
         return;
       }
-      files.forEach((file, index) => {
+      files.forEach(file => {
         const tile = document.createElement('div');
         tile.className = 'preview-tile';
         const image = document.createElement('img');
@@ -82,8 +99,8 @@ document.addEventListener('DOMContentLoaded', function () {
         remove.innerHTML = '&times;';
         remove.addEventListener('click', function () {
           const transfer = new DataTransfer();
-          Array.from(imageInput.files).forEach((current, currentIndex) => {
-            if (currentIndex !== index) transfer.items.add(current);
+          Array.from(imageInput.files).forEach(current => {
+            if (current !== file) transfer.items.add(current);
           });
           imageInput.files = transfer.files;
           tile.remove();
@@ -119,5 +136,9 @@ document.addEventListener('DOMContentLoaded', function () {
         options: {responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: {legend: {position: 'bottom', labels: {boxWidth: 10, padding: 12, font: {size: 10}}}}}
       });
     }
+  } else if (window.dashboardData) {
+    document.querySelectorAll('.chart-wrap').forEach(wrap => {
+      wrap.innerHTML = '<p class="muted text-center mt-4" role="status">Charts are temporarily unavailable because the chart library could not load.</p>';
+    });
   }
 });
